@@ -10,3 +10,4 @@ publish/
 *.swp
 .DS_Store
 TestResults/
+.claude/
