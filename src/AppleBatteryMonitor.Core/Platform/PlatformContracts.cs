@@ -150,4 +150,8 @@ public enum RadioState
 /// <param name="ContainerId">Container id, to match the device's HID nodes.</param>
 /// <param name="Name">Name shown in Windows' Bluetooth settings (can be renamed by the user).</param>
 /// <param name="IsConnected">Live connection state.</param>
-public sealed record BluetoothLink(ulong Address, Guid? ContainerId, string? Name, bool IsConnected);
+/// <param name="BatteryPercent">
+/// Battery level Windows itself associates with the device (the value its Bluetooth settings
+/// show), when a driver provides one. Windows clears it while the device is disconnected.
+/// </param>
+public sealed record BluetoothLink(ulong Address, Guid? ContainerId, string? Name, bool IsConnected, int? BatteryPercent = null);

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="fr" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Apple Battery Monitor</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- ============================================================ main -->
+    <section class="page page-main is-current" id="page-main" aria-labelledby="device-name">
+      <header class="topbar">
+        <div class="brand" aria-hidden="true">
+          <svg class="brand-glyph" viewBox="0 0 20 20"><rect x="2" y="6" width="14" height="8" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="16.4" y="8.4" width="1.8" height="3.2" rx=".9" fill="currentColor"/><rect class="brand-fill" x="4.3" y="8.3" width="7" height="3.4" rx="1"/></svg>
+          <span>Batterie</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btn-refresh" type="button" title="Actualiser maintenant" aria-label="Actualiser maintenant">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 8.2A6 6 0 1 0 16 11.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M16.4 3.8v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-settings" type="button" title="Réglages" aria-label="Réglages">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 2.6h2.8l.4 2.1 1.3.7 2-.8 1.4 2.4-1.6 1.4v1.4l1.6 1.4-1.4 2.4-2-.8-1.3.7-.4 2.1H8.6l-.4-2.1-1.3-.7-2 .8-1.4-2.4 1.6-1.4V8.4L3.5 7l1.4-2.4 2 .8 1.3-.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="scroll" id="main-scroll">
+        <!-- Device -->
+        <div class="hero" id="hero" hidden>
+          <div class="illustration" id="illustration" data-kind="Trackpad" aria-hidden="true"></div>
+          <h1 class="device-name" id="device-name">Magic Trackpad</h1>
+          <p class="device-model" id="device-model"></p>
+          <span class="pill" id="status-pill" data-state="unknown"><i class="pill-dot"></i><span id="status-text"></span></span>
+        </div>
+
+        <div class="card battery" id="battery-card" data-band="Normal" data-freshness="None" hidden>
+          <div class="battery-head">
+            <div class="percent" id="percent" aria-live="polite">
+              <span class="percent-value" id="percent-value">—</span><span class="percent-unit" id="percent-unit">%</span>
+            </div>
+            <div class="power" id="power">
+              <svg class="bolt" viewBox="0 0 12 18" aria-hidden="true"><path d="M7.4.6 1 10.2h4.3l-1 7.2 6.6-9.8H6.6z"/></svg>
+              <span id="power-text"></span>
+            </div>
+          </div>
+          <div class="meter" id="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="Niveau de batterie">
+            <div class="meter-fill" id="meter-fill"></div>
+            <div class="meter-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          </div>
+          <p class="freshness" id="freshness"></p>
+          <dl class="facts">
+            <div class="fact"><dt>Dernière mesure</dt><dd id="fact-reading">—</dd></div>
+            <div class="fact"><dt>Connexion</dt><dd id="fact-connection">—</dd></div>
+            <div class="fact"><dt>Source</dt><dd id="fact-source">—</dd></div>
+          </dl>
+        </div>
+
+        <div class="notice" id="notice" data-tone="info" hidden>
+          <svg class="notice-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="10" cy="6.4" r="1" fill="currentColor"/></svg>
+          <div class="notice-body">
+            <p class="notice-title" id="notice-title"></p>
+            <p class="notice-text" id="notice-text"></p>
+            <button class="notice-action" id="notice-action" type="button" hidden></button>
+          </div>
+        </div>
+
+        <!-- No device -->
+        <div class="empty" id="empty" hidden>
+          <div class="illustration is-muted" data-kind="Trackpad" aria-hidden="true"></div>
+          <h1 class="empty-title">Aucun Magic Trackpad détecté</h1>
+          <p class="empty-text">Appairez votre trackpad dans les paramètres Bluetooth de Windows. Il apparaîtra ici automatiquement.</p>
+          <button class="button primary" id="btn-empty-bt" type="button">Ouvrir les paramètres Bluetooth</button>
+        </div>
+
+        <!-- Other devices (experimental) -->
+        <div class="others" id="others" hidden>
+          <h2 class="section-title">Autres appareils</h2>
+          <div class="list" id="others-list"></div>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <button class="link" id="btn-bluetooth" type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 6.4 7.4 7L10 16.6V3.4l3.4 3.2L6 13.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Paramètres Bluetooth
+        </button>
+        <span class="footer-meta" id="footer-meta"></span>
+      </footer>
+    </section>
+
+    <!-- ============================================================ settings -->
+    <section class="page page-settings" id="page-settings" aria-labelledby="settings-title" inert>
+      <header class="topbar">
+        <button class="back" id="btn-back" type="button" aria-label="Retour">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Retour</span>
+        </button>
+        <h1 class="topbar-title" id="settings-title">Réglages</h1>
+        <span class="topbar-spacer"></span>
+      </header>
+
+      <div class="scroll" id="settings-scroll">
+        <h2 class="section-title">Notifications</h2>
+        <div class="group">
+          <div class="row">
+            <div class="row-text"><span class="row-title">Alertes de batterie faible</span><span class="row-sub">Notifications Windows natives</span></div>
+            <button class="switch" role="switch" id="set-notify" aria-checked="true" aria-label="Alertes de batterie faible"></button>
+          </div>
+          <div class="row threshold" data-level="warning">
+            <span class="level-dot" data-tone="warning" aria-hidden="true"></span>
+            <div class="row-text"><span class="row-title">Avertissement</span><span class="row-sub">Batterie faible</span></div>
+            <div class="stepper" data-for="warning">
+              <button type="button" class="step" data-delta="-1" aria-label="Diminuer">−</button>
+              <output class="step-value">20 %</output>
+              <button type="button" class="step" data-delta="1" aria-label="Augmenter">+</button>
+            </div>
+            <button class="switch small" role="switch" data-toggle="warning" aria-checked="true" aria-label="Activer l'avertissement"></button>
+          </div>
+          <div class="row threshold" data-level="important">
+            <span class="level-dot" data-tone="important" aria-hidden="true"></span>
+            <div class="row-text"><span class="row-title">Important</span><span class="row-sub">Batterie très faible</span></div>
+            <div class="stepper" data-for="important">
+              <button type="button" class="step" data-delta="-1" aria-label="Diminuer">−</button>
+              <output class="step-value">10 %</output>
+              <button type="button" class="step" data-delta="1" aria-label="Augmenter">+</button>
+            </div>
+            <button class="switch small" role="switch" data-toggle="important" aria-checked="true" aria-label="Activer l'alerte importante"></button>
+          </div>
+          <div class="row threshold" data-level="critical">
+            <span class="level-dot" data-tone="critical" aria-hidden="true"></span>
+            <div class="row-text"><span class="row-title">Critique</span><span class="row-sub">Reste à l'écran</span></div>
+            <div class="stepper" data-for="critical">
+              <button type="button" class="step" data-delta="-1" aria-label="Diminuer">−</button>
+              <output class="step-value">5 %</output>
+              <button type="button" class="step" data-delta="1" aria-label="Augmenter">+</button>
+            </div>
+            <button class="switch small" role="switch" data-toggle="critical" aria-checked="true" aria-label="Activer l'alerte critique"></button>
+          </div>
+          <div class="row">
+            <div class="row-text"><span class="row-sub">Une seule notification par seuil : rien ne se répète tant que la batterie n'a pas été rechargée.</span></div>
+            <button class="button small" id="btn-test-notification" type="button">Tester</button>
+          </div>
+        </div>
+
+        <h2 class="section-title">Général</h2>
+        <div class="group">
+          <div class="row">
+            <div class="row-text"><span class="row-title">Lancer au démarrage de Windows</span><span class="row-sub" id="autostart-sub">Discret, dans la zone de notification</span></div>
+            <button class="switch" role="switch" id="set-autostart" aria-checked="false" aria-label="Lancer au démarrage de Windows"></button>
+          </div>
+          <div class="row stacked">
+            <div class="row-text"><span class="row-title">Fréquence de mesure</span><span class="row-sub">Plus rare = encore moins d'activité Bluetooth</span></div>
+            <div class="segmented" id="set-interval" role="radiogroup" aria-label="Fréquence de mesure">
+              <button type="button" role="radio" data-value="30">30 s</button>
+              <button type="button" role="radio" data-value="60">1 min</button>
+              <button type="button" role="radio" data-value="120">2 min</button>
+              <button type="button" role="radio" data-value="300">5 min</button>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="section-title">Apparence</h2>
+        <div class="group">
+          <div class="row stacked">
+            <div class="row-text"><span class="row-title">Thème</span></div>
+            <div class="segmented" id="set-theme" role="radiogroup" aria-label="Thème">
+              <button type="button" role="radio" data-value="System">Système</button>
+              <button type="button" role="radio" data-value="Light">Clair</button>
+              <button type="button" role="radio" data-value="Dark">Sombre</button>
+            </div>
+          </div>
+          <div class="row stacked">
+            <div class="row-text"><span class="row-title">Icône de la barre des tâches</span></div>
+            <div class="segmented with-preview" id="set-tray" role="radiogroup" aria-label="Icône de la barre des tâches">
+              <button type="button" role="radio" data-value="Battery">
+                <svg viewBox="0 0 26 14" aria-hidden="true"><rect x="1" y="1.5" width="20" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="21.6" y="5" width="2.2" height="4" rx="1.1" fill="currentColor"/><rect x="3.4" y="3.9" width="11" height="6.2" rx="1.4" fill="currentColor"/></svg>
+                Batterie
+              </button>
+              <button type="button" role="radio" data-value="Percentage">
+                <span class="tray-digits" aria-hidden="true">76</span>
+                Pourcentage
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="section-title">Appareils</h2>
+        <div class="group">
+          <div class="row">
+            <div class="row-text"><span class="row-title">Autres appareils Apple</span><span class="row-sub">Magic Mouse et Magic Keyboard — expérimental, non vérifié sous Windows</span></div>
+            <button class="switch" role="switch" id="set-experimental" aria-checked="false" aria-label="Autres appareils Apple"></button>
+          </div>
+        </div>
+
+        <h2 class="section-title">Assistance</h2>
+        <div class="group">
+          <button class="row action" id="btn-diagnostics" type="button">
+            <div class="row-text"><span class="row-title">Exporter un diagnostic</span><span class="row-sub">Rapport texte, adresses Bluetooth masquées</span></div>
+            <svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="row action" id="btn-logs" type="button">
+            <div class="row-text"><span class="row-title">Ouvrir le dossier des journaux</span></div>
+            <svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div class="about">
+          <p class="about-name">Apple Battery Monitor <span id="about-version"></span></p>
+          <p class="about-text">Logiciel indépendant, non affilié à Apple Inc. Magic Trackpad est une marque d'Apple Inc.</p>
+          <button class="button danger" id="btn-quit" type="button">Quitter</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <template id="tpl-trackpad">
+    <svg viewBox="0 0 200 150">
+      <defs>
+        <linearGradient id="tp-surface" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="tp-s0"/><stop offset="1" class="tp-s1"/></linearGradient>
+        <linearGradient id="tp-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <radialGradient id="tp-shadow" cx=".5" cy=".5" r=".5"><stop offset="0" class="tp-sh0"/><stop offset="1" class="tp-sh1"/></radialGradient>
+      </defs>
+      <ellipse cx="100" cy="136" rx="86" ry="9" fill="url(#tp-shadow)"/>
+      <rect class="tp-edge" x="16" y="22" width="168" height="110" rx="13"/>
+      <rect x="16" y="16" width="168" height="112" rx="13" fill="url(#tp-surface)"/>
+      <rect x="16" y="16" width="168" height="112" rx="13" fill="url(#tp-sheen)" class="tp-sheen"/>
+      <rect class="tp-rim" x="16.5" y="16.5" width="167" height="111" rx="12.5" fill="none"/>
+    </svg>
+  </template>
+  <template id="tpl-mouse">
+    <svg viewBox="0 0 200 150">
+      <defs>
+        <linearGradient id="mm-surface" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="tp-s1"/><stop offset=".5" class="tp-s0"/><stop offset="1" class="tp-s1"/></linearGradient>
+        <radialGradient id="mm-shadow" cx=".5" cy=".5" r=".5"><stop offset="0" class="tp-sh0"/><stop offset="1" class="tp-sh1"/></radialGradient>
+      </defs>
+      <ellipse cx="100" cy="138" rx="46" ry="8" fill="url(#mm-shadow)"/>
+      <rect class="tp-edge" x="64" y="18" width="72" height="118" rx="36"/>
+      <rect x="64" y="12" width="72" height="120" rx="36" fill="url(#mm-surface)"/>
+      <path class="tp-rim" d="M100 14v40" fill="none"/>
+      <rect class="tp-rim" x="64.5" y="12.5" width="71" height="119" rx="35.5" fill="none"/>
+    </svg>
+  </template>
+  <template id="tpl-keyboard">
+    <svg viewBox="0 0 200 150">
+      <defs>
+        <linearGradient id="kb-surface" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="tp-s0"/><stop offset="1" class="tp-s1"/></linearGradient>
+        <radialGradient id="kb-shadow" cx=".5" cy=".5" r=".5"><stop offset="0" class="tp-sh0"/><stop offset="1" class="tp-sh1"/></radialGradient>
+        <pattern id="kb-keys" width="14" height="14" patternUnits="userSpaceOnUse" x="12" y="44"><rect x="1.2" y="1.2" width="11.6" height="11.6" rx="2.4" class="kb-key"/></pattern>
+      </defs>
+      <ellipse cx="100" cy="118" rx="92" ry="8" fill="url(#kb-shadow)"/>
+      <rect class="tp-edge" x="8" y="46" width="184" height="68" rx="9"/>
+      <rect x="8" y="40" width="184" height="70" rx="9" fill="url(#kb-surface)"/>
+      <rect x="12" y="44" width="176" height="62" fill="url(#kb-keys)"/>
+      <rect class="tp-rim" x="8.5" y="40.5" width="183" height="69" rx="8.5" fill="none"/>
+    </svg>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

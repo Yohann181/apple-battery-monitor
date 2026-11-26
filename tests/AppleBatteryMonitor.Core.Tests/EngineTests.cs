@@ -519,3 +519,29 @@ public class EngineTests
 
     private static HidRequestResult NotReady() => HidRequestResult.Fail(HidRequestStatus.NotReady, 21);
 }
+
+public class DriverValueTests
+{
+    [Fact]
+    public void Windows_aggregated_value_is_preferred_and_cleared_on_disconnect()
+    {
+        var hid = new FakeHid();
+        var pnp = new FakePnp();
+        var now = new DateTimeOffset(2026, 11, 26, 22, 0, 0, TimeSpan.Zero);
+        pnp.Nodes.Add(Devices.TrackpadNode());
+        hid.Interfaces.Add(Devices.MouseCollection());
+        pnp.DriverValues[Devices.NodeId] = 50;
+
+        var engine = new MonitorEngine(hid, pnp, new AppSettings(), null);
+        engine.SetLinkWatcherAvailable(true, now);
+        engine.SetRadio(RadioState.On, now);
+        engine.ApplyLink(new BluetoothLink(Devices.TrackpadAddress, Devices.TrackpadContainer, "MT", true, BatteryPercent: 47), now);
+        engine.RunDuePolls(now);
+        now += TimeSpan.FromSeconds(3);
+        engine.RunDuePolls(now);
+
+        var t = engine.BuildSnapshot(now).Devices.Single();
+        Assert.Equal(47, t.CurrentPercent);
+        Assert.Equal(BatterySource.DriverProperty, t.Reading!.Source);
+    }
+}

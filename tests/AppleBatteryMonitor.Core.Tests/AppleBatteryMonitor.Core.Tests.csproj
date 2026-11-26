@@ -6,6 +6,8 @@
     <IsTestProject>true</IsTestProject>
     <RootNamespace>AppleBatteryMonitor.Core.Tests</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Layout tests touch Windows-only types without calling Windows APIs. -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" Version="4.0.3" />

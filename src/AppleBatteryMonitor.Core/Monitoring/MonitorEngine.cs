@@ -711,19 +711,9 @@ public sealed class MonitorEngine
         // The device cannot be asked directly: use the value a third-party driver publishes, but
         // only while Windows confirms the device is connected (the property survives disconnections).
         if (result.Failure is ReadFailure.NoReadableCollection or ReadFailure.NoInterfaces
-            && device.PnpInstanceId is { } instanceId
             && device.Connection == ConnectionState.Connected && !device.ConnectionInferred)
         {
-            int? driverValue = null;
-            try
-            {
-                driverValue = _pnp.ReadDriverBatteryPercent(instanceId);
-            }
-            catch (Exception ex)
-            {
-                _log.Warn($"Propriété batterie du pilote illisible : {ex.Message}");
-            }
-
+            var driverValue = ReadDriverValue(device);
             device.DriverBatteryPercent = driverValue;
             if (driverValue is >= 1 and <= 100)
             {
@@ -734,6 +724,43 @@ public sealed class MonitorEngine
         }
 
         OnFailure(device, result, now);
+    }
+
+    /// <summary>
+    /// Level published by a third-party driver: first the value Windows aggregates for the device
+    /// (cleared by Windows on disconnection), then the property on the device's own nodes.
+    /// </summary>
+    private int? ReadDriverValue(TrackedDevice device)
+    {
+        if (device.Address is { } address && _links.TryGetValue(address, out var link)
+            && link.IsConnected && link.BatteryPercent is >= 1 and <= 100)
+        {
+            return link.BatteryPercent;
+        }
+
+        var instanceIds = new List<string>();
+        if (device.PnpInstanceId is { } node)
+        {
+            instanceIds.Add(node);
+        }
+
+        instanceIds.AddRange(device.Interfaces.Select(i => i.InstanceId).OfType<string>());
+        foreach (var instanceId in instanceIds.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            try
+            {
+                if (_pnp.ReadDriverBatteryPercent(instanceId) is >= 1 and <= 100 and var value)
+                {
+                    return value;
+                }
+            }
+            catch (Exception ex)
+            {
+                _log.Warn($"Propriété batterie du pilote illisible : {ex.Message}");
+            }
+        }
+
+        return null;
     }
 
     private void OnReading(TrackedDevice device, BatteryReading reading, DateTimeOffset now)
