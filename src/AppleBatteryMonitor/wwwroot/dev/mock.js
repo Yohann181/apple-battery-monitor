@@ -72,6 +72,7 @@
       autostart,
       radio: scenario === "btoff" ? "Off" : "On",
       watcher: true,
+      notificationsBlocked: params.get("blocked") ? "désactivées dans les paramètres Windows" : null,
       pollIntervalSeconds: settings.pollIntervalSeconds,
       primaryId: primaryId || (devices[0] && devices[0].id),
       devices,

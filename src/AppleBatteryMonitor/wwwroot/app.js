@@ -365,6 +365,9 @@
     const s = settings();
     const n = s.notifications;
     setSwitch($("set-notify"), n.enabled);
+    const blocked = state.notificationsBlocked;
+    $("notify-sub").textContent = blocked ? `Attention : notifications ${blocked}` : "Notifications Windows natives";
+    $("notify-sub").classList.toggle("is-warning", !!blocked);
     document.querySelector(".group").classList.toggle("is-disabled", !n.enabled);
 
     for (const level of ["warning", "important", "critical"]) {
@@ -548,6 +551,7 @@
   }, 1000);
 
   applyTheme("System");
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (state) scheduleSizeReport(); });
 
   if (host) {
     send("ready");

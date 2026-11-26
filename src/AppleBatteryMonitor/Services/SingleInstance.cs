@@ -37,6 +37,9 @@ internal sealed class SingleInstance : IDisposable
 
     public static void SignalShow()
     {
+        // This process was started by the user and may bring windows to the front; pass that
+        // right on, otherwise Windows would keep the running instance's window in the background.
+        Platform.Win32.AllowSetForegroundWindow(Platform.Win32.ASFW_ANY);
         if (EventWaitHandle.TryOpenExisting(ShowEventName, out var show))
         {
             using (show)

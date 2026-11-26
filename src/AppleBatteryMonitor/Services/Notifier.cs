@@ -13,8 +13,11 @@ namespace AppleBatteryMonitor.Services;
 /// </summary>
 internal sealed class Notifier
 {
+    private static readonly TimeSpan BlockedReasonCacheDuration = TimeSpan.FromSeconds(30);
+
     private readonly ILog _log;
     private readonly Func<NotifyIcon?> _trayIcon;
+    private (DateTime At, string? Value) _blockedReason = (DateTime.MinValue, null);
 
     public Notifier(ILog log, Func<NotifyIcon?> trayIcon)
     {
@@ -27,22 +30,34 @@ internal sealed class Notifier
     {
         get
         {
-            try
+            if (DateTime.UtcNow - _blockedReason.At < BlockedReasonCacheDuration)
             {
-                var setting = ToastNotificationManager.CreateToastNotifier(AppInfo.AppUserModelId).Setting;
-                return setting switch
-                {
-                    NotificationSetting.Enabled => null,
-                    NotificationSetting.DisabledForApplication => "désactivées pour cette application dans les paramètres Windows",
-                    NotificationSetting.DisabledForUser => "désactivées dans les paramètres Windows",
-                    NotificationSetting.DisabledByGroupPolicy => "désactivées par une stratégie de groupe",
-                    _ => "désactivées",
-                };
+                return _blockedReason.Value;
             }
-            catch (Exception)
+
+            var value = ReadBlockedReason();
+            _blockedReason = (DateTime.UtcNow, value);
+            return value;
+        }
+    }
+
+    private static string? ReadBlockedReason()
+    {
+        try
+        {
+            var setting = ToastNotificationManager.CreateToastNotifier(AppInfo.AppUserModelId).Setting;
+            return setting switch
             {
-                return null; // unknown: do not claim anything
-            }
+                NotificationSetting.Enabled => null,
+                NotificationSetting.DisabledForApplication => "désactivées pour cette application dans les paramètres Windows",
+                NotificationSetting.DisabledForUser => "désactivées dans les paramètres Windows",
+                NotificationSetting.DisabledByGroupPolicy => "désactivées par une stratégie de groupe",
+                _ => "désactivées",
+            };
+        }
+        catch (Exception)
+        {
+            return null; // unknown: do not claim anything
         }
     }
 

@@ -66,7 +66,8 @@ internal sealed class TrayApp : ApplicationContext
 
         _tray = new TrayIcon(log);
         _tray.SetMenuTheme(IsDark());
-        _tray.OpenRequested += () => TogglePopup(Cursor.Position);
+        _tray.ToggleRequested += () => TogglePopup(Cursor.Position);
+        _tray.OpenRequested += () => OpenPopup(Cursor.Position);
         _tray.RefreshRequested += () => _monitor!.RequestRefresh();
         _tray.SettingsRequested += () => OpenPopup(Cursor.Position, page: "settings");
         _tray.BluetoothSettingsRequested += OpenBluetoothSettings;

@@ -50,6 +50,15 @@ internal sealed class TrayIcon : IDisposable
         {
             if (e.Button == MouseButtons.Left)
             {
+                ToggleRequested?.Invoke();
+            }
+        };
+
+        // The second click of a double click closes the window (it lands outside it): reopen.
+        _icon.MouseDoubleClick += (_, e) =>
+        {
+            if (e.Button == MouseButtons.Left)
+            {
                 OpenRequested?.Invoke();
             }
         };
@@ -58,6 +67,8 @@ internal sealed class TrayIcon : IDisposable
         Render();
         _icon.Visible = true;
     }
+
+    public event Action? ToggleRequested;
 
     public event Action? OpenRequested;
 

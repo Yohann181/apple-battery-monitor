@@ -129,7 +129,12 @@ public sealed class MonitorEngine
         }
 
         _linkWatcherAvailable = available;
-        if (!available)
+        if (available)
+        {
+            // The watcher has listed every paired device: paired-but-off trackpads can now be shown.
+            _discoveryRequested = true;
+        }
+        else
         {
             _links.Clear();
             foreach (var device in _devices.Values.Where(d => d.Transport != Transport.Usb))

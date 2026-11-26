@@ -158,6 +158,13 @@ internal static partial class Win32
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool SetForegroundWindow(nint hwnd);
 
+    /// <summary>ASFW_ANY: lets any process take the foreground (used just before handing over to the running instance).</summary>
+    public const int ASFW_ANY = -1;
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool AllowSetForegroundWindow(int processId);
+
     // ---------------------------------------------------------------- shell
 
     [LibraryImport("shell32.dll", StringMarshalling = StringMarshalling.Utf16)]

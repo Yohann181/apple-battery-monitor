@@ -65,8 +65,11 @@ internal static class Program
             {
                 switch (FirstRun(log))
                 {
-                    case FirstRunChoice.Installed:
+                    case FirstRunChoice.LaunchInstalled:
+                        // Release the lock first, or the installed copy would think it is a
+                        // second instance and quit immediately.
                         instance.Release();
+                        Process.Start(new ProcessStartInfo(AppInfo.InstalledExePath, Installer.InstalledFlag) { UseShellExecute = false });
                         return 0;
                     case FirstRunChoice.Cancel:
                         return 0;
@@ -103,7 +106,7 @@ internal static class Program
 
     private enum FirstRunChoice
     {
-        Installed,
+        LaunchInstalled,
         Portable,
         Cancel,
     }
@@ -120,8 +123,8 @@ internal static class Program
         if (installed is not null && installed >= current)
         {
             // Same or newer version already installed: open it instead of running two copies.
-            Process.Start(new ProcessStartInfo(AppInfo.InstalledExePath) { UseShellExecute = false });
-            return FirstRunChoice.Installed;
+            log.Info("Version installée identique ou plus récente : ouverture de celle-ci");
+            return FirstRunChoice.LaunchInstalled;
         }
 
         var startup = new TaskDialogVerificationCheckBox("Lancer au démarrage de Windows", true);
@@ -147,7 +150,7 @@ internal static class Program
         var result = TaskDialog.ShowDialog(page);
         if (result == install)
         {
-            return Installer.Install(startup.Checked, log) ? FirstRunChoice.Installed : FirstRunChoice.Cancel;
+            return Installer.Install(startup.Checked, log) ? FirstRunChoice.LaunchInstalled : FirstRunChoice.Cancel;
         }
 
         return result == portable ? FirstRunChoice.Portable : FirstRunChoice.Cancel;

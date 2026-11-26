@@ -35,16 +35,19 @@ internal static class Installer
 
     public static Version CurrentVersion => Version.TryParse(AppInfo.Version, out var v) ? v : new Version(0, 0);
 
-    /// <summary>Installs (or updates) the running executable for the current user and starts the installed copy.</summary>
+    /// <summary>
+    /// Installs (or updates) the running executable for the current user. The caller starts the
+    /// installed copy, after releasing its single-instance lock (otherwise the new process would
+    /// believe another copy is already running and quit).
+    /// </summary>
+    /// <remarks>
+    /// No running instance can exist at this point: this code only runs in the process that owns
+    /// the single-instance lock, so it never has to stop one.
+    /// </remarks>
     public static bool Install(bool launchAtStartup, ILog log)
     {
         try
         {
-            if (!SingleInstance.StopRunningInstance(TimeSpan.FromSeconds(8)))
-            {
-                log.Warn("L'instance en cours ne s'est pas arrêtée à temps");
-            }
-
             Directory.CreateDirectory(AppInfo.InstallDirectory);
             CopyWithRetry(AppInfo.ExecutablePath, AppInfo.InstalledExePath);
             log.Info($"Installé dans {AppInfo.InstallDirectory}");
@@ -61,8 +64,6 @@ internal static class Installer
             }
 
             new StartupManager(log).SetEnabled(launchAtStartup);
-
-            Process.Start(new ProcessStartInfo(AppInfo.InstalledExePath, InstalledFlag) { UseShellExecute = false });
             return true;
         }
         catch (Exception ex)
@@ -119,7 +120,8 @@ internal static class Installer
             TryDelete(() => Directory.Delete(AppInfo.DataDirectory, recursive: true), null);
         }
 
-        ScheduleFolderRemoval(AppInfo.InstallDirectory);
+        // Native libraries the single-file executable extracted at start-up (WebView2 loader).
+        TryDelete(() => Directory.Delete(Path.Combine(Path.GetTempPath(), ".net", Path.GetFileNameWithoutExtension(AppInfo.ExeName)), recursive: true), null);
 
         if (!quiet)
         {
@@ -132,6 +134,8 @@ internal static class Installer
             });
         }
 
+        // Last: the executable deleting the folder is this very process, which must be gone first.
+        ScheduleFolderRemoval(AppInfo.InstallDirectory);
         return 0;
     }
 
@@ -184,7 +188,7 @@ internal static class Installer
             return;
         }
 
-        var command = $"/d /c ping 127.0.0.1 -n 3 > nul & rmdir /s /q \"{folder}\"";
+        var command = $"/d /c ping 127.0.0.1 -n 4 > nul & rmdir /s /q \"{folder}\"";
         Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), command)
         {
             UseShellExecute = false,
