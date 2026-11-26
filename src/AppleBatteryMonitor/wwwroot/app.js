@@ -469,6 +469,9 @@
       case "toast":
         toast(message.text);
         break;
+      case "openSettings":
+        showPage("settings");
+        break;
       default:
         break;
     }

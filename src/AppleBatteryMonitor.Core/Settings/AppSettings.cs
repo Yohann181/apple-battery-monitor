@@ -90,6 +90,7 @@ public sealed record AppSettings
         };
     }
 
+    [System.Text.Json.Serialization.JsonIgnore]
     public TimeSpan PollInterval => TimeSpan.FromSeconds(NearestAllowedInterval(PollIntervalSeconds));
 
     private static int NearestAllowedInterval(int seconds)

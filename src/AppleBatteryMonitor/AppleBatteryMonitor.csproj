@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <!-- Windows 10 1809 and later (toast notifications for desktop apps, WebView2, Bluetooth APIs). -->
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Allows building (not running) on macOS/Linux. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <AssemblyName>AppleBatteryMonitor</AssemblyName>
+    <RootNamespace>AppleBatteryMonitor</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>
+    <ApplicationUseCompatibleTextRendering>false</ApplicationUseCompatibleTextRendering>
+    <Description>Surveille la batterie du Magic Trackpad sous Windows.</Description>
+    <AssemblyTitle>Apple Battery Monitor</AssemblyTitle>
+
+    <!-- A tray utility: workstation GC without the background GC thread keeps the footprint small. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <AutoreleasePoolSupport>false</AutoreleasePoolSupport>
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
+
+    <!-- Readable stack traces in the log, even from the single-file executable. -->
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <!-- dotnet publish -c Release -r win-x64 : one self-contained executable, no .NET install needed.
+       Not compressed (compression would cost RAM at every start) and not ReadyToRun (the .NET
+       framework is already precompiled; R2R would add ~55 MB for a few milliseconds). -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+    <AllowedReferenceRelatedFileExtensions>.pdb</AllowedReferenceRelatedFileExtensions>
+  </PropertyGroup>
+
+  <!-- Optional compact build (-p:Compact=true, ~53 MB instead of ~130 MB): trims the .NET class
+       library and the WinRT projection only; Windows Forms and WebView2 are kept whole. Windows
+       Forms does not officially support trimming, so this variant is experimental. -->
+  <PropertyGroup Condition="'$(Compact)' == 'true'">
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <_SuppressWinFormsTrimError>true</_SuppressWinFormsTrimError>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AppleBatteryMonitor.Core\AppleBatteryMonitor.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The interface is served from memory; the development preview (wwwroot/dev) is not shipped. -->
+    <EmbeddedResource Include="wwwroot\**\*" Exclude="wwwroot\dev\**" LogicalName="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\AppIcon-256.png" LogicalName="Assets/AppIcon-256.png" />
+    <EmbeddedResource Include="Assets\AppIcon-64.png" LogicalName="Assets/AppIcon-64.png" />
+    <None Remove="wwwroot\**\*" />
+  </ItemGroup>
+
+  <!-- The WebView2 package references its WPF control too; this is a WinForms application. -->
+  <Target Name="DropWebView2Wpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+</Project>
