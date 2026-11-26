@@ -65,6 +65,9 @@ internal sealed class PopupWindow : Form
     /// <summary>WebView2 could not start (runtime missing or broken).</summary>
     public event Action<Exception>? InitializationFailed;
 
+    /// <summary>A WebView2 process died: this window can no longer display anything and must be recreated.</summary>
+    public event Action? Broken;
+
     public bool IsPageReady => _pageReady;
 
     /// <summary>When the window was last hidden (to tell a tray click apart from a "click outside").</summary>
@@ -107,7 +110,17 @@ internal sealed class PopupWindow : Form
             };
             core.NewWindowRequested += (_, e) => e.Handled = true;
             core.WebMessageReceived += OnWebMessageReceived;
-            core.ProcessFailed += (_, e) => _log.Warn($"Processus WebView2 arrêté ({e.ProcessFailedKind}) ; la fenêtre sera recréée à la prochaine ouverture");
+            core.ProcessFailed += (_, e) =>
+            {
+                _log.Warn($"Processus WebView2 en échec ({e.ProcessFailedKind})");
+                if (e.ProcessFailedKind is CoreWebView2ProcessFailedKind.BrowserProcessExited
+                    or CoreWebView2ProcessFailedKind.RenderProcessExited
+                    or CoreWebView2ProcessFailedKind.RenderProcessUnresponsive)
+                {
+                    _pageReady = false;
+                    Broken?.Invoke();
+                }
+            };
             ApplyColorScheme(core);
             core.Navigate(WebAssets.StartPage);
         }
@@ -207,6 +220,18 @@ internal sealed class PopupWindow : Form
     {
         base.OnHandleCreated(e);
         ApplyChrome();
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        // Alt+F4 hides the flyout like Escape; only the application itself disposes it.
+        if (e.CloseReason == CloseReason.UserClosing)
+        {
+            e.Cancel = true;
+            HidePopup();
+        }
+
+        base.OnFormClosing(e);
     }
 
     protected override void OnDeactivate(EventArgs e)

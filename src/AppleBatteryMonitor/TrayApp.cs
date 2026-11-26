@@ -213,6 +213,11 @@ internal sealed class TrayApp : ApplicationContext
         _popupReleaseTimer.Stop();
         _monitor.RefreshIfOlderThan(TimeSpan.FromSeconds(20));
 
+        if (_popup is { IsDisposed: true })
+        {
+            _popup = null; // closed by the system (session end…): recreate
+        }
+
         if (_popup is { IsDisposed: false, IsPageReady: true })
         {
             ShowPopup(anchor);
@@ -253,6 +258,16 @@ internal sealed class TrayApp : ApplicationContext
                 ShowPopup(anchor);
             };
             popup.InitializationFailed += OnWebViewFailed;
+            popup.Broken += () => PostToUi(() =>
+            {
+                // Recreated on the next opening.
+                if (ReferenceEquals(_popup, popup))
+                {
+                    _popup = null;
+                }
+
+                popup.Dispose();
+            });
             popup.CreateControl();
             await popup.InitializeAsync();
         }
