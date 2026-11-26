@@ -37,6 +37,7 @@ internal sealed class TrayIcon : IDisposable
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add(new ToolStripMenuItem("Réglages…", null, (_, _) => SettingsRequested?.Invoke()));
         _menu.Items.Add(new ToolStripMenuItem("Paramètres Bluetooth de Windows", null, (_, _) => BluetoothSettingsRequested?.Invoke()));
+        _menu.Items.Add(new ToolStripMenuItem("Exporter un diagnostic", null, (_, _) => DiagnosticsRequested?.Invoke()));
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add(new ToolStripMenuItem("Quitter", null, (_, _) => QuitRequested?.Invoke()));
         _menu.Opening += (_, _) => StyleMenu();
@@ -77,6 +78,8 @@ internal sealed class TrayIcon : IDisposable
     public event Action? SettingsRequested;
 
     public event Action? BluetoothSettingsRequested;
+
+    public event Action? DiagnosticsRequested;
 
     public event Action? QuitRequested;
 

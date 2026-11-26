@@ -44,7 +44,7 @@ internal sealed class TrayApp : ApplicationContext
     private PopupWindow? _popup;
     private Task<CoreWebView2Environment>? _environment;
     private int _snapshotPending;
-    private bool _exiting;
+    private volatile bool _exiting;
     private bool _webViewUnavailableShown;
     private string? _openPage;
 
@@ -53,8 +53,10 @@ internal sealed class TrayApp : ApplicationContext
         _log = log;
         _instance = instance;
 
+        // Hidden control used to marshal calls onto the UI thread; its handle must exist before
+        // any other thread calls BeginInvoke on it.
         _ui = new Control();
-        _ui.CreateControl();
+        _ = _ui.Handle;
 
         _settingsStore = Stores.Settings(AppInfo.DataDirectory, log);
         _stateStore = Stores.State(AppInfo.DataDirectory, log);
@@ -71,13 +73,24 @@ internal sealed class TrayApp : ApplicationContext
         _tray.RefreshRequested += () => _monitor!.RequestRefresh();
         _tray.SettingsRequested += () => OpenPopup(Cursor.Position, page: "settings");
         _tray.BluetoothSettingsRequested += OpenBluetoothSettings;
+        _tray.DiagnosticsRequested += async () =>
+        {
+            try
+            {
+                await ExportDiagnosticsAsync();
+            }
+            catch (Exception ex)
+            {
+                _log.Error("Export du diagnostic impossible", ex);
+            }
+        };
         _tray.QuitRequested += Quit;
 
         _notifier = new Notifier(log, () => _tray.NotifyIcon);
 
         _monitor = new BatteryMonitor(new WindowsHidPlatform(log), new WindowsPnpPlatform(log), _settings, state, log);
         _monitor.SnapshotChanged += OnSnapshot;
-        _monitor.AlertRaised += alert => _ui.BeginInvoke(() => _notifier.ShowAlert(alert));
+        _monitor.AlertRaised += alert => PostToUi(() => _notifier.ShowAlert(alert));
         _monitor.StateChanged += s => _stateStore.Save(s);
 
         _bluetooth = new BluetoothWatcher(log);
@@ -108,14 +121,30 @@ internal sealed class TrayApp : ApplicationContext
         _ = _radio.RefreshAsync();
 
         _instance.Listen(
-            onShow: () => _ui.BeginInvoke(() => OpenPopup(null)),
-            onExit: () => _ui.BeginInvoke(Quit));
+            onShow: () => PostToUi(() => OpenPopup(null)),
+            onExit: () => PostToUi(Quit));
 
         _log.Info($"{AppInfo.Name} {AppInfo.Version} démarré ({(AppInfo.IsRunningInstalled ? "installé" : "portable")}, Windows {Environment.OSVersion.Version})");
 
         if (showOnStart)
         {
-            _ui.BeginInvoke(() => OpenPopup(null));
+            PostToUi(() => OpenPopup(null));
+        }
+    }
+
+    /// <summary>Runs an action on the UI thread; ignored once the application is shutting down.</summary>
+    private void PostToUi(Action action)
+    {
+        try
+        {
+            if (!_exiting && _ui.IsHandleCreated)
+            {
+                _ui.BeginInvoke(action);
+            }
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ObjectDisposedException)
+        {
+            // The handle is being destroyed: nothing to do.
         }
     }
 
@@ -130,18 +159,11 @@ internal sealed class TrayApp : ApplicationContext
             return;
         }
 
-        try
+        PostToUi(() =>
         {
-            _ui.BeginInvoke(() =>
-            {
-                Volatile.Write(ref _snapshotPending, 0);
-                Render();
-            });
-        }
-        catch (InvalidOperationException)
-        {
-            // Shutting down: the control handle is gone.
-        }
+            Volatile.Write(ref _snapshotPending, 0);
+            Render();
+        });
     }
 
     private void Render()

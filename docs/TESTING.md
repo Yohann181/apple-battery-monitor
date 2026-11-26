@@ -20,7 +20,7 @@ réellement exécuté ; rien n'a été testé sur le vrai matériel.
 | Compilation Windows x64 et ARM64 | `dotnet publish` depuis macOS, 0 avertissement | ✅ |
 | Exécutable : ressources icône/version/manifeste, interface intégrée, sous-système graphique | inspection du fichier PE | ✅ |
 
-Lancer les tests : `dotnet test --project tests/AppleBatteryMonitor.Core.Tests` (105 méthodes de test, 148 cas avec les variantes de données).
+Lancer les tests : `dotnet test --project tests/AppleBatteryMonitor.Core.Tests` (107 méthodes de test, 153 cas avec les variantes de données).
 
 ## Ce qui n'a pas pu être testé
 

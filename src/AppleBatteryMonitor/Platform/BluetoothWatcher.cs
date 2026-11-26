@@ -55,11 +55,7 @@ internal sealed class BluetoothWatcher : IDisposable
 
             try
             {
-                var selector = BluetoothDevice.GetDeviceSelectorFromPairingState(true);
-                var watcher = DeviceInformation.CreateWatcher(
-                    selector,
-                    [AddressProperty, ConnectedProperty, ContainerProperty, MajorClassProperty, BatteryProperty],
-                    DeviceInformationKind.AssociationEndpoint);
+                var watcher = CreateWatcher();
                 watcher.Added += OnAdded;
                 watcher.Updated += OnUpdated;
                 watcher.Removed += OnRemoved;
@@ -76,6 +72,30 @@ internal sealed class BluetoothWatcher : IDisposable
                 AvailabilityChanged?.Invoke(false);
                 ScheduleRestart();
             }
+        }
+    }
+
+    /// <summary>
+    /// Asks for the full property set; if this Windows build rejects one of the optional
+    /// properties (class of device, battery), falls back to the three that matter.
+    /// </summary>
+    private DeviceWatcher CreateWatcher()
+    {
+        var selector = BluetoothDevice.GetDeviceSelectorFromPairingState(true);
+        try
+        {
+            return DeviceInformation.CreateWatcher(
+                selector,
+                [AddressProperty, ConnectedProperty, ContainerProperty, MajorClassProperty, BatteryProperty],
+                DeviceInformationKind.AssociationEndpoint);
+        }
+        catch (Exception ex) when (ex is ArgumentException or System.Runtime.InteropServices.COMException)
+        {
+            _log.Warn($"Propriétés Bluetooth optionnelles refusées ({ex.Message}) : mode réduit");
+            return DeviceInformation.CreateWatcher(
+                selector,
+                [AddressProperty, ConnectedProperty, ContainerProperty],
+                DeviceInformationKind.AssociationEndpoint);
         }
     }
 

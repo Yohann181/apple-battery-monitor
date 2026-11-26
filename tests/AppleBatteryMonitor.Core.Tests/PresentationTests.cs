@@ -38,7 +38,7 @@ public class PresentationTests
     {
         var d = Device(Freshness.Live, 76);
         Assert.Equal(new TrayIconState(76, BatteryBand.Normal, false, false), TrayPresentation.IconState(d));
-        Assert.Equal("Magic Trackpad de Yohann\n76 % — mesuré il y a 30 s", TrayPresentation.Tooltip(Snapshot(d), Now));
+        Assert.Equal("Magic Trackpad de Yohann\n76 % — mesuré à 21:59", TrayPresentation.Tooltip(Snapshot(d), Now, TimeZoneInfo.Utc));
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public class PresentationTests
     {
         var d = Device(Freshness.Live, 40, power: PowerState.Charging);
         Assert.True(TrayPresentation.IconState(d).Charging);
-        Assert.Contains("en charge", TrayPresentation.Tooltip(Snapshot(d), Now));
+        Assert.Contains("en charge", TrayPresentation.Tooltip(Snapshot(d), Now, TimeZoneInfo.Utc));
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public class PresentationTests
         var icon = TrayPresentation.IconState(d);
         Assert.Null(icon.Percent);
         Assert.True(icon.Muted);
-        Assert.Equal("Magic Trackpad de Yohann\nDéconnecté — dernière valeur 76 % (il y a 2 h)", TrayPresentation.Tooltip(Snapshot(d), Now));
+        Assert.Equal("Magic Trackpad de Yohann\nDéconnecté — dernière valeur 76 % (à 20:00)", TrayPresentation.Tooltip(Snapshot(d), Now, TimeZoneInfo.Utc));
     }
 
     [Fact]
@@ -67,8 +67,8 @@ public class PresentationTests
         Assert.Equal(60, icon.Percent);
         Assert.True(icon.Muted);
         Assert.False(icon.Charging);
-        Assert.Contains("il y a 13 min", TrayPresentation.Tooltip(Snapshot(d), Now));
-        Assert.Contains("pas de mesure récente", TrayPresentation.Tooltip(Snapshot(d), Now));
+        Assert.Contains("à 21:47", TrayPresentation.Tooltip(Snapshot(d), Now, TimeZoneInfo.Utc));
+        Assert.Contains("pas de mesure récente", TrayPresentation.Tooltip(Snapshot(d), Now, TimeZoneInfo.Utc));
     }
 
     [Fact]
@@ -100,6 +100,21 @@ public class PresentationTests
         var text = TrayPresentation.Tooltip(Snapshot(d), Now);
         Assert.True(text.Length <= TrayPresentation.MaxTooltipLength, $"{text.Length}");
         Assert.Contains("dernière valeur 76 %", text);
+    }
+
+    [Theory]
+    [InlineData(0, "à 22:00")]
+    [InlineData(21 * 3600, "à 01:00")]
+    [InlineData(23 * 3600, "hier à 23:00")]
+    [InlineData(4 * 86400, "le 22/11 à 22:00")]
+    public void Absolute_times(int secondsAgo, string expected) =>
+        Assert.Equal(expected, TrayPresentation.When(Now.AddSeconds(-secondsAgo), Now, TimeZoneInfo.Utc));
+
+    [Fact]
+    public void Absolute_times_use_local_zone()
+    {
+        var paris = TimeZoneInfo.CreateCustomTimeZone("test+1", TimeSpan.FromHours(1), "test", "test");
+        Assert.Equal("à 23:00", TrayPresentation.When(Now, Now, paris));
     }
 
     [Theory]

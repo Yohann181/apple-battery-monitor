@@ -36,7 +36,13 @@ public static class TrayPresentation
         };
     }
 
-    public static string Tooltip(MonitorSnapshot snapshot, DateTimeOffset now)
+    /// <summary>
+    /// Tooltip text. Times are absolute ("mesuré à 22:14"): the tooltip is only refreshed when the
+    /// monitor publishes, and a relative age ("il y a 10 s") would silently go stale in between.
+    /// </summary>
+    public static string Tooltip(MonitorSnapshot snapshot, DateTimeOffset now) => Tooltip(snapshot, now, TimeZoneInfo.Local);
+
+    public static string Tooltip(MonitorSnapshot snapshot, DateTimeOffset now, TimeZoneInfo zone)
     {
         var device = snapshot.Primary;
         if (device is null)
@@ -68,14 +74,14 @@ public static class TrayPresentation
                     PowerState.Charged => " · chargé",
                     _ => string.Empty,
                 };
-                return Fit(name, $"{reading.Percent} %{power} — mesuré {Age(now - reading.Timestamp)}");
+                return Fit(name, $"{reading.Percent} %{power} — mesuré {When(reading.Timestamp, now, zone)}");
             }
 
             case Freshness.Stale:
-                return Fit(name, $"{reading!.Percent} % il y a {Duration(now - reading.Timestamp)} — pas de mesure récente");
+                return Fit(name, $"{reading!.Percent} % {When(reading.Timestamp, now, zone)} — pas de mesure récente");
 
             case Freshness.LastKnown when device.Connection == ConnectionState.Disconnected:
-                return Fit(name, $"Déconnecté — dernière valeur {reading!.Percent} % ({Age(now - reading.Timestamp)})");
+                return Fit(name, $"Déconnecté — dernière valeur {reading!.Percent} % ({When(reading.Timestamp, now, zone)})");
 
             case Freshness.LastKnown:
                 return Fit(name, "Mesure en cours…");
@@ -95,6 +101,25 @@ public static class TrayPresentation
                     _ => "Lecture du niveau en cours…",
                 });
         }
+    }
+
+    /// <summary>"à 22:14", "hier à 22:14", "le 24/11 à 22:14" (local time).</summary>
+    public static string When(DateTimeOffset timestamp, DateTimeOffset now, TimeZoneInfo zone)
+    {
+        var local = TimeZoneInfo.ConvertTime(timestamp, zone);
+        var today = TimeZoneInfo.ConvertTime(now, zone).Date;
+        var time = local.ToString("HH:mm", CultureInfo.InvariantCulture);
+        if (local.Date == today)
+        {
+            return "à " + time;
+        }
+
+        if (local.Date == today.AddDays(-1))
+        {
+            return "hier à " + time;
+        }
+
+        return "le " + local.ToString("dd/MM", CultureInfo.InvariantCulture) + " à " + time;
     }
 
     /// <summary>"à l'instant", "il y a 3 min", "il y a 2 h", "il y a 4 j".</summary>
