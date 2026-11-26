@@ -437,11 +437,22 @@ public sealed class MonitorEngine
             device.DriverBatteryPercent = node.DriverBatteryPercent;
             device.Filters = node.Filters;
             AssignInterfaces(device, mine, now);
+            var previousTransport = device.Transport;
             device.Transport = mine.Any(i => i.Transport == Transport.Usb) ? Transport.Usb : Transport.Bluetooth;
 
-            if (device.Address is { } a && _links.TryGetValue(a, out var link))
+            if (device.Transport == Transport.Usb)
+            {
+                // Plugged into the PC: the cable is the connection, whatever Bluetooth says.
+                SetConnection(device, ConnectionState.Connected, inferred: false, now);
+            }
+            else if (device.Address is { } a && _links.TryGetValue(a, out var link))
             {
                 UpdateConnectionFromLink(device, link, now);
+            }
+            else if (previousTransport == Transport.Usb)
+            {
+                // Cable removed and Bluetooth has not reported yet.
+                SetConnection(device, ConnectionState.Unknown, inferred: true, now);
             }
 
             seen.Add(id);

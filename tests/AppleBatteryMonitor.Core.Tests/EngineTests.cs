@@ -390,6 +390,45 @@ public class EngineTests
     }
 
     [Fact]
+    public void Bluetooth_trackpad_plugged_into_the_pc_is_read_over_usb()
+    {
+        const string usb = @"\\?\hid#vid_05ac&pid_0324&mi_01&col02#8&2b&0&0001#{4d1e55b2-f16f-11cf-88cb-001111000030}";
+        StockTrackpad(70);
+        Start();
+        Link(connected: true);
+        Advance(TimeSpan.FromSeconds(5));
+
+        // Cable plugged into the PC: Bluetooth drops, a USB collection appears (same serial = address).
+        Link(connected: false);
+        _hid.Interfaces.Clear();
+        _hid.Interfaces.Add(Devices.VendorCollection(usb) with { VendorId = 0x05AC, ContainerId = Guid.NewGuid() });
+        _hid.AnswerLevel(usb, 71, flags: 0x02);
+        _engine.RequestDiscovery();
+        Advance(TimeSpan.FromSeconds(5));
+
+        var t = Trackpad();
+        Assert.Equal(Transport.Usb, t.Transport);
+        Assert.Equal(ConnectionState.Connected, t.Connection);
+        Assert.Equal(Freshness.Live, t.Freshness);
+        Assert.Equal(71, t.CurrentPercent);
+        Assert.Equal(PowerState.Charging, t.Reading!.Power);
+
+        // Cable removed, Bluetooth comes back.
+        _hid.Interfaces.Clear();
+        _hid.Interfaces.Add(Devices.MouseCollection());
+        _hid.Interfaces.Add(Devices.VendorCollection());
+        _hid.AnswerLevel(Devices.Col02, 72);
+        _engine.RequestDiscovery();
+        Advance(TimeSpan.FromSeconds(3));
+        Link(connected: true);
+        Advance(TimeSpan.FromSeconds(5));
+
+        t = Trackpad();
+        Assert.Equal(Transport.Bluetooth, t.Transport);
+        Assert.Equal(72, t.CurrentPercent);
+    }
+
+    [Fact]
     public void Experimental_devices_are_hidden_by_default()
     {
         const string mouse = @"\\?\hid#{00001124-0000-1000-8000-00805f9b34fb}_vid&0001004c_pid&0323&col02#9&77&0&0001#{4d1e55b2-f16f-11cf-88cb-001111000030}";

@@ -29,7 +29,7 @@
 |---|---|---|
 | `AppleBatteryMonitor.Core` | `net10.0` (tout OS) | Tout ce qui peut être testé sans Windows : protocole Apple, catalogue d'appareils, lecteur HID, moteur de surveillance, politique d'alertes, réglages, journal, rendu des icônes. Contient aussi les déclarations Win32 (HID, SetupAPI, CfgMgr32), compilées partout mais appelées seulement sous Windows. |
 | `AppleBatteryMonitor` | `net10.0-windows10.0.19041.0` | L'application : zone de notification, fenêtre WebView2, WinRT (Bluetooth, radio, notifications), registre, installation. |
-| `AppleBatteryMonitor.Core.Tests` | `net10.0` | 154 tests xUnit v3 : protocole, alertes, lecteur, scénarios minute par minute, fil de surveillance réel, dispositions mémoire natives, rendu, stockage. |
+| `AppleBatteryMonitor.Core.Tests` | `net10.0` | 155 tests xUnit v3 : protocole, alertes, lecteur, scénarios minute par minute, fil de surveillance réel, dispositions mémoire natives, rendu, stockage. |
 | `tools/IconStudio` | `net10.0` | Génère `AppIcon.ico` et des planches de toutes les icônes pour les contrôler à l'œil. |
 
 ## Décisions et raisons

@@ -98,10 +98,13 @@ Défauts trouvés à la relecture et corrigés :
 - Mémoire des alertes enregistrée immédiatement après une notification (un arrêt du PC juste
   après ne la fait pas réapparaître).
 - Test d'intégration du fil de surveillance réel, exécuté 8 fois de suite sans échec.
+- Trackpad Bluetooth branché au PC par câble : l'état restait « déconnecté » et la valeur lue en
+  USB n'aurait jamais été présentée comme actuelle. Corrigé ; le scénario aller-retour
+  Bluetooth ↔ USB est testé (le test échoue sur l'ancien code, passe sur le nouveau).
 
 ## État final
 
-- 154 tests verts ; exécutables x64 (129 Mo) et ARM64 (141 Mo) générés et inspectés.
+- 155 tests verts ; exécutables x64 (129 Mo) et ARM64 (141 Mo) générés et inspectés.
 - Documentation : README, recherche, architecture, tests, ce journal.
 - **Reste à faire par l'utilisateur** : la liste de vérification sur le vrai matériel
   ([TESTING.md](TESTING.md)).

@@ -9,7 +9,7 @@ réellement exécuté ; rien n'a été testé sur le vrai matériel.
 |---|---|---|
 | Décodage du rapport `0x90` | tests unitaires avec les octets mesurés sous Windows 11 par des tiers (`90 04 64`…) | ✅ |
 | Choix de la collection HID, veille, déconnexion, pilote tiers, USB | tests du lecteur avec une plateforme HID simulée | ✅ |
-| Scénarios dans le temps (connexion, reconnexion, valeur périmée, veille qui se prolonge, Bluetooth éteint, redémarrage de l'appli, USB débranché, appareils fantômes) | 29 scénarios sur horloge simulée | ✅ |
+| Scénarios dans le temps (connexion, reconnexion, valeur périmée, veille qui se prolonge, Bluetooth éteint, redémarrage de l’appli, passage Bluetooth ↔ USB, USB débranché, appareils fantômes) | 30 scénarios sur horloge simulée | ✅ |
 | Alertes 20/10/5 %, oscillations, câble mal branché, chute brutale, mémoire après redémarrage | 15 tests de la politique | ✅ |
 | Dispositions mémoire des structures Win32 (`HIDP_CAPS` = 64 octets, `HIDP_VALUE_CAPS` = 72…) et code `IOCTL_HID_GET_INPUT_REPORT` | tests sur 64 bits | ✅ |
 | Classement des codes d'erreur Windows | tests | ✅ |
@@ -21,7 +21,7 @@ réellement exécuté ; rien n'a été testé sur le vrai matériel.
 | Compilation Windows x64 et ARM64 | `dotnet publish` depuis macOS, 0 avertissement | ✅ |
 | Exécutable : ressources icône/version/manifeste, interface intégrée, sous-système graphique | inspection du fichier PE | ✅ |
 
-Lancer les tests : `dotnet test --project tests/AppleBatteryMonitor.Core.Tests` (108 méthodes de test, 154 cas avec les variantes de données).
+Lancer les tests : `dotnet test --project tests/AppleBatteryMonitor.Core.Tests` (109 méthodes de test, 155 cas avec les variantes de données).
 
 ## Ce qui n'a pas pu être testé
 
