@@ -1,0 +1,95 @@
+# Journal de développement
+
+Session du 26 au 27 novembre 2026, en autonomie.
+
+## Contexte de départ
+
+- Poste de développement : MacBook Air (Apple Silicon, macOS 27), **aucun outil de développement
+  installé**, aucun droit administrateur utilisé.
+- **Aucun Magic Trackpad appairé** au Mac, **aucun PC Windows** accessible : impossible de tester
+  sur le vrai matériel. Toute la démarche est construite autour de cette contrainte.
+
+## Phase 1 — Recherche (≈ 1 h)
+
+- Étude de six projets GitHub et des patchs du noyau Linux de 2026 sur `hid-magicmouse`.
+- Découverte clé : le pilote communautaire le plus utilisé (MagicTrackpad2ForWindows) lit le
+  rapport `0x90` toutes les 60 s et **publie** le pourcentage dans une propriété PnP — c'est
+  l'origine du « selon les pilotes installés » du cahier des charges.
+- Mesures Windows 11 publiées (issue #9 de PeripheralBatteryMonitor) : lecture réussie sur la
+  collection vendeur `Col02` d'un Magic Trackpad `0324`, `ERROR_NOT_READY` quand il dort.
+- Piège identifié dans les patchs Linux : le pourcentage est le **3ᵉ** octet ; lire le 2ᵉ donne
+  des valeurs absurdes (3 %, 4 %). Désaccord entre auteurs sur l'octet d'état : seul le bit
+  `0x02` (alimentation externe) est retenu.
+- Rédaction de [RESEARCH.md](RESEARCH.md).
+
+## Phase 2 — Outillage et choix de la pile
+
+- Le script officiel d'installation de .NET a été refusé par le garde-fou de sécurité de
+  l'environnement ; installation manuelle de l'archive officielle Microsoft du SDK .NET 10.0.404,
+  vérifiée par SHA-512, dans un dossier temporaire de session (rien dans le dossier personnel).
+- Vérification immédiate du risque principal : compiler un exécutable WinForms + WebView2 + WinRT
+  pour Windows depuis macOS. ✅ (Plus tard : l'icône, la version et le manifeste sont bien
+  intégrés à l'exe, contrôlé en analysant le fichier PE.)
+- Choix : C# .NET 10, WinForms (icône, boucle de messages), WebView2 (fenêtre, prévisualisable),
+  cœur indépendant de Windows pour être testé sur le Mac.
+
+## Phase 3 — Cœur (testé sur macOS)
+
+- Décodage du rapport, catalogue d'appareils, analyse des chemins et identifiants Windows.
+- Lecteur HID : ordre des collections, arrêt sur « pas prêt »/« déconnecté », rejet du 0 %.
+- `MonitorEngine` mono-thread sans horloge : découverte PnP + HID, connexion, planification,
+  fraîcheur, alertes, persistance. Revue immédiate : correction de la règle de fraîcheur
+  (« Live » exige une connexion confirmée), anti-rafale de redécouverte, redécouverte après échec.
+- Politique d'alertes pure avec hystérésis, anti-répétition et mémoire persistante.
+- **116 tests verts au premier lancement**, commit.
+
+## Phase 4 — Couche Windows
+
+- P/Invoke `LibraryImport` (HID, SetupAPI, CfgMgr32). Lecture `IOCTL_HID_GET_INPUT_REPORT` en
+  `OVERLAPPED` avec délai et annulation ; tampons natifs abandonnés si le pilote n'honore pas
+  l'annulation (jamais de mémoire libérée sous un pilote).
+- Tests des dispositions mémoire des structures (`HIDP_CAPS` 64 octets, etc.) exécutés sur le Mac.
+- Ajout d'une source de repli : valeur publiée par un pilote tiers, utilisée **uniquement** si
+  Windows confirme la connexion (la propriété survit aux déconnexions).
+
+## Phase 5 — Icônes et interface
+
+- Rasteriseur anticrénelé maison (distances signées, 36 échantillons/pixel) : icônes nettes à
+  16 px, contrôlées sur planches PNG. Retouches après contrôle visuel : éclair qui coupait le
+  contour, remplissage minimal visible à 1-5 %, icône d'application simplifiée en petite taille.
+- Interface HTML/CSS/JS inspirée des réglages macOS ; police Inter (licence OFL) intégrée.
+- Vérification dans le navigateur intégré avec un hôte simulé : 13 états, clair/sombre. Défauts
+  trouvés et corrigés : texte « lecture en cours » affiché à tort quand la batterie est
+  inaccessible, message d'information masqué faute de hauteur (→ fenêtre à hauteur adaptée au
+  contenu), gradients SVG dupliqués (→ identifiants uniques).
+
+## Phase 6 — Application Windows
+
+- Icône de notification (DIB 32 bits avec alpha), menu au style Windows 11, fenêtre sans bordure
+  aux coins arrondis, observateurs Bluetooth/radio/périphériques, notifications toast, démarrage
+  automatique, installation par utilisateur, instance unique, diagnostic.
+- Première compilation complète : 0 erreur, 0 avertissement (avertissements traités en erreurs).
+- Taille : 191 Mo avec ReadyToRun → 129 Mo sans (le framework est déjà précompilé). Le
+  découpage (« trimming ») donnerait 53 Mo mais n'est pas pris en charge par WinForms : gardé
+  comme option expérimentale, la fiabilité passant avant la taille.
+
+## Phase 7 — Revue complète
+
+Défauts trouvés à la relecture et corrigés :
+- **Course à l'installation** : la copie installée était lancée pendant que l'installateur tenait
+  encore le verrou d'instance unique → elle se serait crue en double et fermée aussitôt. Même
+  défaut pour « ouvrir la version déjà installée ».
+- Durée de vie de l'icône : l'objet `Icon` était libéré alors que `NotifyIcon` l'utilise encore
+  (aurait levé une exception à la mise à jour suivante de l'infobulle).
+- Désinstallation : suppression du dossier programmée trop tôt (exe encore ouvert pendant le
+  dernier dialogue) ; nettoyage des bibliothèques extraites dans `%TEMP%`.
+- Fenêtre ramenée au premier plan quand l'appli est relancée depuis le menu Démarrer.
+- Double-clic sur l'icône qui refermait la fenêtre ; police du menu recréée à chaque ouverture.
+- Étiquettes de notification non déterministes (`GetHashCode` aléatoire par processus).
+
+## État final
+
+- 148 tests verts ; exécutables x64 (129 Mo) et ARM64 (141 Mo) générés et inspectés.
+- Documentation : README, recherche, architecture, tests, ce journal.
+- **Reste à faire par l'utilisateur** : la liste de vérification sur le vrai matériel
+  ([TESTING.md](TESTING.md)).

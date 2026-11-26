@@ -1,0 +1,43 @@
+# Builds and tests on a real Windows machine for every push and pull request.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Tests
+        run: dotnet test --project tests/AppleBatteryMonitor.Core.Tests -c Release
+
+      - name: Publish (x64, ARM64)
+        shell: pwsh
+        run: |
+          foreach ($rid in 'win-x64', 'win-arm64') {
+            dotnet publish src/AppleBatteryMonitor -c Release -r $rid -o "artifacts/publish/$rid"
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+
+      - name: Smoke test (the executable starts and loads its native dependencies)
+        shell: pwsh
+        run: |
+          $p = Start-Process artifacts/publish/win-x64/AppleBatteryMonitor.exe -ArgumentList '--portable', '--background' -PassThru
+          Start-Sleep -Seconds 8
+          if ($p.HasExited) { Get-Content "$env:LOCALAPPDATA/AppleBatteryMonitor/logs/app.log" -ErrorAction SilentlyContinue; throw "Arrêt prématuré (code $($p.ExitCode))" }
+          Stop-Process $p
+          Get-Content "$env:LOCALAPPDATA/AppleBatteryMonitor/logs/app.log"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AppleBatteryMonitor
+          path: artifacts/publish/*/AppleBatteryMonitor.exe
