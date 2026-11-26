@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0 macOS — 2026-11-27
+
+- Application native pour la barre des menus (SwiftUI, macOS 13+, Apple Silicon et Intel).
+- Niveau lu dans le registre IOKit tenu à jour par macOS : aucune activité Bluetooth, aucune autorisation.
+- Connexions/déconnexions instantanées (notifications IOKit), dernière valeur connue conservée.
+- Indicateur dessiné comme celui de la batterie du Mac ; pourcentage, icône ou les deux.
+- Notifications 20 / 10 / 5 % (mêmes règles que sous Windows), ouverture à la connexion.
+- Paquet `.app` universel signé ad hoc, `.zip` et `.dmg` construits avec les seuls outils en ligne de commande.
+
 ## 1.0.0 — 2026-11-27 (à valider sur matériel réel)
 
 Première version.

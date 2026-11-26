@@ -102,6 +102,21 @@ Défauts trouvés à la relecture et corrigés :
   USB n'aurait jamais été présentée comme actuelle. Corrigé ; le scénario aller-retour
   Bluetooth ↔ USB est testé (le test échoue sur l'ancien code, passe sur le nouveau).
 
+## Phase 9 — Version macOS (27/11, à la demande)
+
+- Approche différente de Windows : macOS lit déjà la batterie des périphériques Magic et la publie
+  dans le registre IOKit (`AppleDeviceManagementHIDEventService` / `BatteryPercent`). L'app relit
+  cette valeur (aucun trafic Bluetooth, aucune autorisation) et IOKit la prévient des connexions.
+- Swift/SwiftUI, construite avec les seuls outils en ligne de commande (pas de Xcode) :
+  - les macros (Swift Testing, `@State` de SwiftUI) ne se chargent pas quand le chemin contient
+    des espaces → le script compile depuis une copie temporaire ; `@State` (greffon absent sans
+    Xcode) remplacé par `@StateObject` ;
+  - binaire universel arm64 + x86_64 assemblé avec `lipo`, signature ad hoc, `.zip` et `.dmg`.
+- Logique portée à l'identique (politique d'alertes, dernière valeur connue) ; 30 tests.
+- Vérification : rendu de tous les écrans avec les vrais contrôles AppKit, puis lancement réel
+  sur ce Mac (16 Mo, 0 % de processeur). Retouches après contrôle : pas à pas des seuils collé à
+  sa valeur, ligne « Lu » masquée pour un appareil déconnecté.
+
 ## État final
 
 - 155 tests verts ; exécutables x64 (129 Mo) et ARM64 (141 Mo) générés et inspectés.

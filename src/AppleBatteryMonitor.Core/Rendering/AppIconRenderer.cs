@@ -8,14 +8,24 @@ public static class AppIconRenderer
 {
     public static readonly int[] IcoSizes = [16, 20, 24, 32, 40, 48, 64, 128, 256];
 
-    public static Canvas Render(int size)
+    /// <param name="size">Pixels.</param>
+    /// <param name="macOS">macOS icon grid: the shape fills ~80 % of the canvas, with a soft shadow.</param>
+    public static Canvas Render(int size, bool macOS = false)
     {
         var s = (double)size;
         var c = new Canvas(size, size);
         var small = size <= 24;
 
         // Background squircle with a vertical graphite gradient.
-        var margin = small ? 0.02 : 0.04;
+        var margin = macOS ? (small ? 0.06 : 0.1) : small ? 0.02 : 0.04;
+        if (macOS && !small)
+        {
+            for (var i = 4; i >= 1; i--)
+            {
+                c.Fill(Shapes.Squircle(s / 2, (s / 2) + (s * 0.012), s * (0.5 - margin) + (s * 0.006 * i), 5), new Rgba(0, 0, 0, 14));
+            }
+        }
+
         var half = s * (0.5 - margin);
         var bg = Shapes.Squircle(s / 2, s / 2, half, n: small ? 4 : 5);
         var top = Rgba.FromHex(0x48484D);

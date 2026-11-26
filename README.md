@@ -2,7 +2,7 @@
 
 <h1 align="center">Apple Battery Monitor</h1>
 
-<p align="center">La batterie de votre Magic Trackpad, toujours visible dans la barre des tâches Windows.</p>
+<p align="center">La batterie de votre Magic Trackpad, toujours visible dans la barre des tâches Windows — et dans la barre des menus du Mac.</p>
 
 <p align="center"><img src="docs/images/fenetre-clair-sombre.jpg" width="640" alt="Fenêtre de détails en thème clair et en thème sombre"></p>
 
@@ -17,6 +17,9 @@ la zone de notification et vous prévient avant qu'il ne s'éteigne — comme le
 > plusieurs mesures publiées sous Windows 11 (voir [docs/RESEARCH.md](docs/RESEARCH.md)), et toute
 > la logique est couverte par 155 tests automatisés, mais l'application elle-même n'a encore
 > jamais tourné sur un vrai PC. La liste de vérification est dans [docs/TESTING.md](docs/TESTING.md).
+
+> **Version Mac** : une application native pour la barre des menus (SwiftUI, 16 Mo de mémoire),
+> dans le dossier [`macos/`](macos/README.md).
 
 ## Sommaire
 
@@ -183,6 +186,7 @@ l'application) reproduit chaque état (`?s=live:Light,stale:Dark,…`).
 Structure :
 
 ```
+macos/                           version Mac (Swift/SwiftUI), voir macos/README.md
 src/AppleBatteryMonitor.Core     logique pure (.NET) : protocole, surveillance, alertes, rendu des icônes,
                                  accès HID/SetupAPI — testée sur n'importe quel système
 src/AppleBatteryMonitor          application Windows : zone de notification, fenêtre WebView2,

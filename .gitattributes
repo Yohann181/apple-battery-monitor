@@ -5,3 +5,7 @@
 *.png binary
 *.woff2 binary
 *.exe binary
+*.icns binary
+*.jpg binary
+*.dmg binary
+*.zip binary

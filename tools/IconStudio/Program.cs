@@ -61,6 +61,21 @@ foreach (var size in AppIconRenderer.IcoSizes)
 File.WriteAllBytes(Path.Combine(output, "app-icon.png"), appSheet.ToPng());
 Console.WriteLine("app-icon.png");
 
+var icnsIndex = Array.IndexOf(args, "--macos-iconset");
+if (icnsIndex >= 0 && icnsIndex + 1 < args.Length)
+{
+    // Folder for `iconutil -c icns`: name → pixel size.
+    var iconset = args[icnsIndex + 1];
+    Directory.CreateDirectory(iconset);
+    foreach (var (name, px) in new[] { ("16x16", 16), ("16x16@2x", 32), ("32x32", 32), ("32x32@2x", 64), ("128x128", 128), ("128x128@2x", 256), ("256x256", 256), ("256x256@2x", 512), ("512x512", 512), ("512x512@2x", 1024) })
+    {
+        var c = AppIconRenderer.Render(px, macOS: true);
+        File.WriteAllBytes(Path.Combine(iconset, $"icon_{name}.png"), ImageFiles.EncodePng(px, px, c.ToRgba()));
+    }
+
+    Console.WriteLine($"iconset → {iconset}");
+}
+
 if (assets is not null)
 {
     Directory.CreateDirectory(assets);
