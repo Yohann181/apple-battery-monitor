@@ -12,4 +12,14 @@ if let index = CommandLine.arguments.firstIndex(of: "--render-previews") {
     exit(0)
 }
 
+// Installation aid: `AppleBatteryMonitor --enable-launch-at-login` registers the app as a login
+// item (same as the toggle in Settings) and exits.
+if CommandLine.arguments.contains("--enable-launch-at-login") {
+    MainActor.assumeIsolated {
+        LaunchAtLogin.set(true)
+        print("Ouverture à la connexion : \(LaunchAtLogin.status())")
+    }
+    exit(0)
+}
+
 AppleBatteryMonitorApp.main()

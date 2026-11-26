@@ -37,7 +37,8 @@ Mesuré sur ce Mac (macOS 27, Apple Silicon) : **16 Mo de mémoire, 0 % de proce
    et sécurité › **Ouvrir quand même**. Cela n'arrive qu'avec une copie téléchargée : l'application
    est signée localement (« ad hoc ») mais pas notariée par Apple, ce qui demande un compte
    développeur payant.
-4. Réglages (roue crantée) › **Ouvrir à la connexion** pour la lancer à chaque démarrage. macOS peut
+4. Réglages (roue crantée) › **Ouvrir à la connexion** pour la lancer à chaque démarrage (ou, en
+   ligne de commande : `AppleBatteryMonitor --enable-launch-at-login`). macOS peut
    demander de confirmer dans Réglages Système › Général › Ouverture.
 
 La permission d'envoyer des notifications est demandée la première fois qu'une alerte doit
@@ -58,7 +59,8 @@ Seuls les outils en ligne de commande d'Apple sont nécessaires (`xcode-select -
 Sans Xcode, Swift Package Manager ne trouve pas les greffons de macros quand le chemin du projet
 contient des espaces ; le script compile donc depuis une copie dans un dossier temporaire. Pour la
 même raison, le code n'utilise pas la macro `@State` de SwiftUI (absente des outils en ligne de
-commande).
+commande). Le chargement de ces greffons est aussi parfois intermittent : si les tests échouent
+avec « plugin for module 'TestingMacros' not found », relancez simplement le script.
 
 Structure :
 
