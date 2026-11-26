@@ -3,7 +3,7 @@
 # Works on macOS, Linux and Windows (Git Bash); needs the .NET 10 SDK.
 #
 #   ./build.sh            tests + self-contained executables for x64 and ARM64
-#   COMPACT=1 ./build.sh  experimental trimmed executables (~53 MB instead of ~130 MB)
+#   COMPACT=1 ./build.sh  experimental trimmed executables (~51 MB instead of ~130 MB)
 set -euo pipefail
 cd "$(dirname "$0")"
 

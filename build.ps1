@@ -1,7 +1,7 @@
 # Builds, tests and packages Apple Battery Monitor on Windows (needs the .NET 10 SDK).
 #
 #   .\build.ps1            tests + self-contained executables for x64 and ARM64
-#   .\build.ps1 -Compact   experimental trimmed executables (~53 MB instead of ~130 MB)
+#   .\build.ps1 -Compact   experimental trimmed executables (~51 MB instead of ~130 MB)
 param([switch]$Compact)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot

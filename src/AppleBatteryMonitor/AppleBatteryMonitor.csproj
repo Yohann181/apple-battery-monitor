@@ -43,7 +43,7 @@
     <AllowedReferenceRelatedFileExtensions>.pdb</AllowedReferenceRelatedFileExtensions>
   </PropertyGroup>
 
-  <!-- Optional compact build (-p:Compact=true, ~53 MB instead of ~130 MB): trims the .NET class
+  <!-- Optional compact build (-p:Compact=true, ~51 MB instead of ~130 MB): trims the .NET class
        library and the WinRT projection only; Windows Forms and WebView2 are kept whole. Windows
        Forms does not officially support trimming, so this variant is experimental. -->
   <PropertyGroup Condition="'$(Compact)' == 'true'">

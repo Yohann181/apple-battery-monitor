@@ -70,7 +70,7 @@ Session du 26 au 27 novembre 2026, en autonomie.
   automatique, installation par utilisateur, instance unique, diagnostic.
 - Première compilation complète : 0 erreur, 0 avertissement (avertissements traités en erreurs).
 - Taille : 191 Mo avec ReadyToRun → 129 Mo sans (le framework est déjà précompilé). Le
-  découpage (« trimming ») donnerait 53 Mo mais n'est pas pris en charge par WinForms : gardé
+  découpage (« trimming ») donnerait 51 Mo mais n'est pas pris en charge par WinForms : gardé
   comme option expérimentale, la fiabilité passant avant la taille.
 
 ## Phase 7 — Revue complète

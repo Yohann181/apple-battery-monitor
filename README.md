@@ -197,7 +197,7 @@ docs/                            recherche, architecture, tests, journal de dév
 
 - **Pas encore testé sur un vrai Magic Trackpad ni sur Windows** (voir l'avertissement en tête).
 - **Taille de l'exécutable (~130 Mo)** : il embarque .NET et Windows Forms pour fonctionner sans
-  rien installer. Une variante expérimentale de ~53 Mo existe (`COMPACT=1 ./build.sh`) mais le
+  rien installer. Une variante expérimentale de ~51 Mo existe (`COMPACT=1 ./build.sh`) mais le
   découpage du code (« trimming ») n'est pas officiellement pris en charge par Windows Forms. La
   taille n'a pas d'effet sur la mémoire utilisée.
 - **État de charge** : seul le bit « alimentation externe » est interprété ; « Chargé » signifie
