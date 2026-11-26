@@ -87,9 +87,21 @@ Défauts trouvés à la relecture et corrigés :
 - Double-clic sur l'icône qui refermait la fenêtre ; police du menu recréée à chaque ouverture.
 - Étiquettes de notification non déterministes (`GetHashCode` aléatoire par processus).
 
+## Phase 8 — Seconde revue
+
+- Infobulle à heure absolue (« mesuré à 22:14 ») : un âge relatif aurait vieilli entre deux
+  rafraîchissements de l'icône.
+- Alt+F4 sur la fenêtre de détails la détruisait définitivement : désormais masquée.
+- Plantage d'un processus WebView2 : la fenêtre est jetée et recréée à l'ouverture suivante.
+- Observateur Bluetooth : repli sur trois propriétés si Windows en refuse une optionnelle.
+- « Exporter un diagnostic » ajouté au menu de l'icône (fonctionne même sans WebView2).
+- Mémoire des alertes enregistrée immédiatement après une notification (un arrêt du PC juste
+  après ne la fait pas réapparaître).
+- Test d'intégration du fil de surveillance réel, exécuté 8 fois de suite sans échec.
+
 ## État final
 
-- 148 tests verts ; exécutables x64 (129 Mo) et ARM64 (141 Mo) générés et inspectés.
+- 154 tests verts ; exécutables x64 (129 Mo) et ARM64 (141 Mo) générés et inspectés.
 - Documentation : README, recherche, architecture, tests, ce journal.
 - **Reste à faire par l'utilisateur** : la liste de vérification sur le vrai matériel
   ([TESTING.md](TESTING.md)).

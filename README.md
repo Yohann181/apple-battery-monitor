@@ -15,7 +15,7 @@ la zone de notification et vous prévient avant qu'il ne s'éteigne — comme le
 > **État du projet — version 1.0.0, à valider sur matériel réel.** Le développement s'est fait
 > sans Magic Trackpad ni PC Windows à disposition. La méthode de lecture est confirmée par
 > plusieurs mesures publiées sous Windows 11 (voir [docs/RESEARCH.md](docs/RESEARCH.md)), et toute
-> la logique est couverte par 153 tests automatisés, mais l'application elle-même n'a encore
+> la logique est couverte par 154 tests automatisés, mais l'application elle-même n'a encore
 > jamais tourné sur un vrai PC. La liste de vérification est dans [docs/TESTING.md](docs/TESTING.md).
 
 ## Sommaire
@@ -171,7 +171,7 @@ Windows, macOS et Linux (l'exécutable produit est toujours pour Windows).
 Commandes utiles :
 
 ```bash
-dotnet test --project tests/AppleBatteryMonitor.Core.Tests     # 153 tests
+dotnet test --project tests/AppleBatteryMonitor.Core.Tests     # 154 tests
 dotnet publish src/AppleBatteryMonitor -c Release -r win-x64    # un seul .exe autonome
 dotnet run --project tools/IconStudio -- artifacts/icons        # planches de contrôle des icônes
 ```

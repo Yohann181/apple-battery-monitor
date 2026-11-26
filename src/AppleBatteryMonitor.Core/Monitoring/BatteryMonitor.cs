@@ -155,12 +155,15 @@ public sealed class BatteryMonitor : IDisposable
                 Volatile.Write(ref _current, snapshot);
                 Safe(() => SnapshotChanged?.Invoke(snapshot), "publication");
 
-                foreach (var alert in _engine.DrainAlerts())
+                var alerts = _engine.DrainAlerts();
+                foreach (var alert in alerts)
                 {
                     Safe(() => AlertRaised?.Invoke(alert), "notification");
                 }
 
-                if (_engine.StateDirty && now - _lastPersist >= PersistInterval)
+                // A notification just shown is saved at once: a shutdown right after must not
+                // make it appear again at the next start.
+                if (_engine.StateDirty && (alerts.Count > 0 || now - _lastPersist >= PersistInterval))
                 {
                     _lastPersist = now;
                     var state = _engine.ExportState();

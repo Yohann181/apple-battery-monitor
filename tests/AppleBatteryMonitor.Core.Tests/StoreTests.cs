@@ -118,3 +118,39 @@ public sealed class StoreTests : IDisposable
         Assert.Contains("xx:xx:xx:xx:BB:CC", text);
     }
 }
+
+public class MonitorHostTests
+{
+    [Fact]
+    public async Task Host_thread_reads_publishes_alerts_and_saves_state()
+    {
+        var hid = new FakeHid();
+        var pnp = new FakePnp();
+        pnp.Nodes.Add(Devices.TrackpadNode());
+        hid.Interfaces.Add(Devices.VendorCollection());
+        hid.AnswerLevel(Devices.Col02, 15);
+
+        using var monitor = new AppleBatteryMonitor.Core.Monitoring.BatteryMonitor(hid, pnp, new AppSettings(), null, NullLog.Instance);
+        var alert = new TaskCompletionSource<BatteryAlert>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var saved = new TaskCompletionSource<AppState>(TaskCreationOptions.RunContinuationsAsynchronously);
+        monitor.AlertRaised += a => alert.TrySetResult(a);
+        monitor.StateChanged += s => saved.TrySetResult(s);
+
+        monitor.Start();
+        monitor.SetLinkWatcherAvailable(false);
+
+        var raised = await alert.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        Assert.Equal(15, raised.Percent);
+
+        // Saved immediately because a notification was shown (not after the 60 s period).
+        var state = await saved.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        Assert.Equal(AppleBatteryMonitor.Core.Alerts.AlertLevel.Warning, Assert.Single(state.Devices).Alerts.HighestFired);
+
+        Assert.Equal(15, monitor.Current.Primary?.CurrentPercent);
+        var diagnostics = await monitor.QueryAsync(e => e.GetDiagnostics());
+        Assert.Single(diagnostics);
+
+        var final = monitor.Stop(TimeSpan.FromSeconds(5));
+        Assert.NotNull(final);
+    }
+}
