@@ -221,5 +221,8 @@ docs/                            recherche, architecture, tests, journal de dév
 
 ## Licence
 
-[MIT](LICENSE) © 2026 Yohann Page. Logiciel indépendant, non affilié à Apple Inc. Composants tiers :
+© 2026 Yohann Page — **tous droits réservés** ([LICENSE](LICENSE)). Le code est visible pour
+transparence, mais sa copie, sa modification et sa réutilisation sont interdites sans autorisation
+écrite. Les exécutables publiés peuvent être utilisés gratuitement à titre personnel.
+Logiciel indépendant, non affilié à Apple Inc. Composants tiers :
 voir [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

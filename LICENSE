@@ -1,21 +1,49 @@
-MIT License
+Apple Battery Monitor
+Copyright (c) 2026 Yohann Page. Tous droits réservés. All rights reserved.
 
-Copyright (c) 2026 Yohann Page
+FRANÇAIS
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Ce logiciel, son code source, ses éléments graphiques et sa documentation (le « Logiciel ») sont
+la propriété exclusive de Yohann Page et sont protégés par le droit d'auteur.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Vous êtes autorisé à :
+  - consulter le code source sur GitHub ;
+  - télécharger et utiliser les exécutables publiés par l'auteur, gratuitement, pour votre usage
+    personnel.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Sauf autorisation écrite et préalable de l'auteur, il est interdit de :
+  - copier, modifier, adapter, traduire ou créer des œuvres dérivées du Logiciel, en tout ou partie ;
+  - redistribuer, publier, vendre, louer ou sous-licencier le Logiciel ou une version modifiée ;
+  - réutiliser tout ou partie du code source dans un autre projet ;
+  - retirer ou modifier cette mention de droits d'auteur.
+
+La publication du code sur GitHub ne vaut pas licence. Les fonctions de GitHub qui permettent de
+consulter le dépôt ou d'en créer une copie (« fork ») sur GitHub restent régies par les
+conditions d'utilisation de GitHub, sans accorder d'autre droit que ceux énoncés ci-dessus.
+
+Les composants tiers inclus restent soumis à leurs propres licences (voir THIRD-PARTY-NOTICES.md).
+
+LE LOGICIEL EST FOURNI « EN L'ÉTAT », SANS GARANTIE D'AUCUNE SORTE. L'AUTEUR NE POURRA ÊTRE TENU
+RESPONSABLE D'AUCUN DOMMAGE LIÉ À SON UTILISATION.
+
+Pour toute demande d'autorisation : contacter l'auteur via son profil GitHub.
+
+ENGLISH
+
+This software, its source code, graphics and documentation (the "Software") are the exclusive
+property of Yohann Page and are protected by copyright.
+
+You may view the source code on GitHub, and download and use the executables published by the
+author, free of charge, for personal use.
+
+Without the author's prior written permission, you may not copy, modify, adapt, translate or
+create derivative works of the Software, in whole or in part; redistribute, publish, sell, rent or
+sublicense it or a modified version; reuse any part of its source code in another project; or
+remove this copyright notice.
+
+Publishing the code on GitHub does not grant a license. GitHub's viewing and forking features are
+governed by GitHub's Terms of Service and grant no other rights than those stated above.
+Third-party components remain under their own licenses (see THIRD-PARTY-NOTICES.md).
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. IN NO EVENT SHALL THE AUTHOR BE
+LIABLE FOR ANY DAMAGES ARISING FROM ITS USE.
